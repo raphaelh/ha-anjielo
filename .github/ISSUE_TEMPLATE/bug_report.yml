@@ -1,0 +1,47 @@
+name: Bug report
+description: Something does not work with the add-on, the integration or a card.
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for the report. **Never paste your local key, device password, API token or
+        Smart Life credentials.** A debug log can contain IP addresses and session ids: replace
+        them with `x` before posting (the diagnostics file needs no editing).
+  - type: input
+    id: version
+    attributes:
+      label: Version
+      description: Add-on and integration version (they are released together).
+      placeholder: 0.1.0
+    validations:
+      required: true
+  - type: input
+    id: ha
+    attributes:
+      label: Home Assistant version
+      placeholder: "2026.11.2"
+    validations:
+      required: true
+  - type: input
+    id: model
+    attributes:
+      label: Intercom model
+      description: As shown by the credentials tool or the Smart Life app.
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened, and what did you expect?
+    validations:
+      required: true
+  - type: textarea
+    id: diagnostics
+    attributes:
+      label: Diagnostics
+      description: Settings → Devices & services → Anjielo Intercom → ⋮ → Download diagnostics, then attach the file.
+  - type: textarea
+    id: log
+    attributes:
+      label: Add-on log
+      description: The add-on's Log tab around the problem (debug level if you can).
+      render: text

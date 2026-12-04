@@ -1,0 +1,21 @@
+version: 2
+updates:
+  - package-ecosystem: gomod
+    directories: ["/bridge", "/bridge/tuya-lan"]
+    schedule: { interval: monthly }
+    groups: { go: { patterns: ["*"] } }
+  - package-ecosystem: pip
+    directory: "/"
+    schedule: { interval: monthly }
+    groups: { test: { patterns: ["*"] } }
+  - package-ecosystem: npm
+    directory: "/"
+    schedule: { interval: monthly }
+    groups: { dev-tools: { patterns: ["*"] } }
+  - package-ecosystem: github-actions
+    directory: "/"
+    schedule: { interval: monthly }
+    groups: { actions: { patterns: ["*"] } }
+  - package-ecosystem: docker
+    directory: "/anjielo_bridge"
+    schedule: { interval: monthly }

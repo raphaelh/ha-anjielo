@@ -1,0 +1,10 @@
+config:
+  # Long lines are fine in prose and tables.
+  MD013: false
+  # Same heading text under different sections (for example "Options").
+  MD024:
+    siblings_only: true
+  # Inline HTML is used for a few layout details.
+  MD033: false
+ignores:
+  - bridge/tuya-lan/**

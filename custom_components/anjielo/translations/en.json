@@ -1,0 +1,243 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Anjielo bridge",
+        "description": "Address of the Anjielo bridge and its API token.",
+        "data": {
+          "host": "Host",
+          "port": "API port",
+          "rtsp_port": "RTSP port",
+          "api_token": "Token"
+        }
+      },
+      "reauth_confirm": {
+        "title": "Bridge token",
+        "description": "The bridge rejected the token: enter the new one.",
+        "data": {
+          "api_token": "Token"
+        }
+      },
+      "reconfigure": {
+        "title": "Anjielo bridge",
+        "description": "New address of the bridge (e.g. after moving it to another host).",
+        "data": {
+          "host": "Host",
+          "port": "API port",
+          "rtsp_port": "RTSP port",
+          "api_token": "Token"
+        }
+      },
+      "hassio_confirm": {
+        "title": "Anjielo Bridge add-on",
+        "description": "Add the intercom driven by the Anjielo Bridge add-on?"
+      }
+    },
+    "error": {
+      "cannot_connect": "Cannot reach the bridge.",
+      "invalid_auth": "Token rejected by the bridge.",
+      "unknown": "Unexpected error.",
+      "incompatible_version": "The bridge and this integration are from different releases: update both to the same version."
+    },
+    "abort": {
+      "already_configured": "This intercom is already configured.",
+      "reauth_successful": "Token updated.",
+      "reconfigure_successful": "Bridge updated.",
+      "wrong_device": "This bridge drives another intercom."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Activity",
+        "description": "The activity card's history: one line per ring, opening and detection, with its photos (in Media, folder anjielo/pictures/<device id>). Older lines and photos are deleted every night.",
+        "data": {
+          "keep_days": "Keep for (days)"
+        }
+      }
+    }
+  },
+  "entity": {
+    "binary_sensor": {
+      "connection": {
+        "name": "Connection"
+      }
+    },
+    "event": {
+      "doorbell": {
+        "name": "Doorbell",
+        "state_attributes": {
+          "event_type": {
+            "state": {
+              "ring": "Ring"
+            }
+          }
+        }
+      },
+      "motion": {
+        "name": "Motion",
+        "state_attributes": {
+          "event_type": {
+            "state": {
+              "detected": "Detected"
+            }
+          }
+        }
+      },
+      "alert": {
+        "name": "Alert",
+        "state_attributes": {
+          "event_type": {
+            "state": {
+              "motion": "Motion",
+              "human": "Human",
+              "doorbell": "Doorbell",
+              "sound": "Sound",
+              "tamper": "Tamper",
+              "call": "Call",
+              "unknown": "Unknown"
+            }
+          }
+        }
+      },
+      "lock_opened": {
+        "name": "Lock opened",
+        "state_attributes": {
+          "event_type": {
+            "state": {
+              "opened": "Opened"
+            }
+          }
+        }
+      },
+      "gate_opened": {
+        "name": "Gate opened",
+        "state_attributes": {
+          "event_type": {
+            "state": {
+              "opened": "Opened"
+            }
+          }
+        }
+      }
+    },
+    "image": {
+      "doorbell_photo": {
+        "name": "Doorbell photo"
+      },
+      "motion_photo": {
+        "name": "Motion photo"
+      },
+      "alert_photo": {
+        "name": "Alert photo"
+      }
+    },
+    "button": {
+      "open_lock": {
+        "name": "Open lock"
+      },
+      "open_gate": {
+        "name": "Open gate"
+      },
+      "test_upload": {
+        "name": "Talk card: test upload (HD or SD)"
+      }
+    },
+    "switch": {
+      "motion_detection": {
+        "name": "Motion detection"
+      },
+      "motion_zone": {
+        "name": "Motion zone"
+      }
+    },
+    "select": {
+      "motion_sensitivity": {
+        "name": "Motion sensitivity",
+        "state": {
+          "low": "Low",
+          "medium": "Medium",
+          "high": "High"
+        }
+      },
+      "alarm_interval": {
+        "name": "Alarm interval",
+        "state": {
+          "0s": "0 s",
+          "10s": "10 s",
+          "30s": "30 s",
+          "60s": "60 s"
+        }
+      },
+      "video_quality": {
+        "name": "Talk card: video quality",
+        "state": {
+          "hd": "HD",
+          "sd": "SD (slow links)"
+        }
+      }
+    },
+    "sensor": {
+      "sd_card": {
+        "name": "SD card",
+        "state": {
+          "normal": "Normal",
+          "error": "Error",
+          "full": "Full",
+          "formatting": "Formatting",
+          "no_card": "No card"
+        }
+      },
+      "doors": {
+        "name": "Doors"
+      },
+      "detection_zone": {
+        "name": "Detection zone"
+      },
+      "upload_speed": {
+        "name": "Talk card: upload speed"
+      }
+    },
+    "camera": {
+      "talk": {
+        "name": "Talk card: stream (HD)"
+      },
+      "talk_sd": {
+        "name": "Talk card: stream (SD)"
+      }
+    }
+  },
+  "services": {
+    "set_detection_zones": {
+      "name": "Set detection zones",
+      "description": "Writes the intercom's motion detection zones (1 to 4). Motion is only filtered by zone while the \"Motion zone\" switch is on.",
+      "fields": {
+        "zones": {
+          "name": "Zones",
+          "description": "1 to 4 zones, each an object with \"points\": [x1, y1, …, x8, y8]: 8 vertices, integers 0-100 (% of the picture from the top-left corner)."
+        },
+        "entity_id": {
+          "name": "Intercom",
+          "description": "Any entity of the intercom (default: the first intercom)."
+        }
+      }
+    }
+  },
+  "exceptions": {
+    "cannot_connect": {
+      "message": "Cannot reach the Anjielo bridge: {error}"
+    },
+    "incompatible_version": {
+      "message": "The bridge and this integration are from different releases: update both to the same version."
+    },
+    "upload_test_failed": {
+      "message": "Upload test failed: {error}"
+    },
+    "no_intercom": {
+      "message": "No Anjielo intercom for this entity."
+    },
+    "zones_not_saved": {
+      "message": "Detection zones not saved: {error}"
+    }
+  }
+}

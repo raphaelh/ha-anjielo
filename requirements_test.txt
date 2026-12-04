@@ -1,0 +1,10 @@
+# Integration tests (pytest-homeassistant-custom-component pins Home Assistant).
+pytest-homeassistant-custom-component==0.13.375
+# Requirements of the camera and stream components the integration imports.
+PyTurboJPEG==1.8.3
+av==19.0.2
+numpy==2.3.2
+ha-ffmpeg==3.2.2
+# Type check and coverage (CI and local runs).
+mypy==2.4.1
+pytest-cov==7.1.0

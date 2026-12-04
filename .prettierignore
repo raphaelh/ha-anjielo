@@ -1,0 +1,5 @@
+# Generated or owned by other tools
+bridge/
+custom_components/anjielo/brand/
+node_modules/
+package-lock.json
