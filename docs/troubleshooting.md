@@ -29,8 +29,13 @@ replace those values with `x`. The diagnostics file needs no editing.
 
 ## The integration is not offered, or says the versions differ
 
-- The add-on announces the integration to Home Assistant when it starts. Install the integration
-  (HACS), restart Home Assistant, then look under Settings → Devices & services → **Discovered**.
+- The add-on announces the integration to Home Assistant when it starts. Check that the
+  integration is installed: in HACS, **Anjielo Intercom** must show as downloaded, not only listed
+  (adding the repository does not install it). Restart Home Assistant, then look under Settings →
+  Devices & services → **Discovered**.
+- Still not offered: restart the add-on. If it started before the integration was installed, Home
+  Assistant rejected its announcement (`Integration 'anjielo' not found` in the Home Assistant log)
+  and the restart sends it again.
 - `The bridge and this integration are from different releases`: update the add-on and the
   integration to the same version.
 

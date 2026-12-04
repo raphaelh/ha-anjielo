@@ -63,9 +63,12 @@ time, date and number formats.
 2. **Add-on.** Settings → Apps → App store → ⋮ → Repositories → add
    `https://github.com/raphaelh/ha-anjielo`, then install **Anjielo Bridge**. In its
    **Configuration** tab set `device_ip` and the three values, then start it.
-3. **Integration.** Install **Anjielo Intercom** from HACS (⋮ → Custom repositories →
-   `https://github.com/raphaelh/ha-anjielo`, type Integration) and restart Home Assistant.
-4. Settings → Devices & services: confirm the discovered **Anjielo Intercom**.
+3. **Integration.** In HACS, ⋮ → Custom repositories → add
+   `https://github.com/raphaelh/ha-anjielo`, type Integration. Then open **Anjielo Intercom** in
+   HACS and download it: adding the repository alone does not install it. Restart Home Assistant.
+4. Settings → Devices & services: confirm the discovered **Anjielo Intercom**. Not there? Restart
+   the add-on: it announces the integration again (see
+   [troubleshooting](docs/troubleshooting.md#the-integration-is-not-offered-or-says-the-versions-differ)).
 
 If the intercom sits behind another router, see [installation](docs/installation.md#intercom-behind-another-router).
 
