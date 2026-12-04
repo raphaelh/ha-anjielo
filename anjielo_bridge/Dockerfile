@@ -4,7 +4,7 @@ ARG BUILD_ARCH=amd64
 
 # Static Go binary, cross-compiled on the build machine (no emulation), from the
 # sources copied into bridge/ (the release workflow puts them there).
-FROM --platform=$BUILDPLATFORM golang:1.26-alpine AS build
+FROM --platform=$BUILDPLATFORM golang:1.27-alpine AS build
 ARG TARGETOS TARGETARCH
 WORKDIR /src
 COPY bridge/go.mod bridge/go.sum ./
