@@ -1,0 +1,139 @@
+{
+  "entity": {
+    "binary_sensor": {
+      "connection": {
+        "default": "mdi:lan-connect",
+        "state": {
+          "off": "mdi:lan-disconnect"
+        }
+      }
+    },
+    "event": {
+      "doorbell": {
+        "default": "mdi:doorbell"
+      },
+      "motion": {
+        "default": "mdi:motion-sensor",
+        "state_attributes": {
+          "event_type": {
+            "state": {
+              "detected": "mdi:motion-sensor"
+            }
+          }
+        }
+      },
+      "alert": {
+        "default": "mdi:bell-alert",
+        "state_attributes": {
+          "event_type": {
+            "state": {
+              "human": "mdi:account-alert",
+              "doorbell": "mdi:doorbell",
+              "sound": "mdi:volume-high",
+              "tamper": "mdi:shield-alert",
+              "call": "mdi:phone-ring",
+              "motion": "mdi:motion-sensor"
+            }
+          }
+        }
+      },
+      "lock_opened": {
+        "default": "mdi:lock-open-variant"
+      },
+      "gate_opened": {
+        "default": "mdi:gate-open"
+      }
+    },
+    "image": {
+      "doorbell_photo": {
+        "default": "mdi:doorbell-video"
+      },
+      "motion_photo": {
+        "default": "mdi:image-filter-center-focus"
+      },
+      "alert_photo": {
+        "default": "mdi:image-alert"
+      }
+    },
+    "button": {
+      "open_lock": {
+        "default": "mdi:lock-open-variant"
+      },
+      "open_gate": {
+        "default": "mdi:gate-open"
+      },
+      "test_upload": {
+        "default": "mdi:speedometer"
+      }
+    },
+    "switch": {
+      "motion_detection": {
+        "default": "mdi:motion-sensor",
+        "state": {
+          "off": "mdi:motion-sensor-off"
+        }
+      },
+      "motion_zone": {
+        "default": "mdi:vector-polygon",
+        "state": {
+          "off": "mdi:vector-polygon-variant"
+        }
+      }
+    },
+    "select": {
+      "motion_sensitivity": {
+        "default": "mdi:tune-variant",
+        "state": {
+          "low": "mdi:signal-cellular-1",
+          "medium": "mdi:signal-cellular-2",
+          "high": "mdi:signal-cellular-3"
+        }
+      },
+      "alarm_interval": {
+        "default": "mdi:timer-cog-outline"
+      },
+      "video_quality": {
+        "default": "mdi:video-high-definition",
+        "state": {
+          "sd": "mdi:video-standard-definition"
+        }
+      }
+    },
+    "sensor": {
+      "sd_card": {
+        "default": "mdi:sd",
+        "state": {
+          "error": "mdi:alert-circle",
+          "full": "mdi:harddisk-remove",
+          "formatting": "mdi:progress-wrench",
+          "no_card": "mdi:close-circle-outline"
+        }
+      },
+      "doors": {
+        "default": "mdi:door"
+      },
+      "detection_zone": {
+        "default": "mdi:vector-polygon",
+        "state": {
+          "none": "mdi:vector-polygon-variant"
+        }
+      },
+      "upload_speed": {
+        "default": "mdi:upload-network"
+      }
+    },
+    "camera": {
+      "talk": {
+        "default": "mdi:account-voice"
+      },
+      "talk_sd": {
+        "default": "mdi:account-voice"
+      }
+    }
+  },
+  "services": {
+    "set_detection_zones": {
+      "service": "mdi:vector-polygon"
+    }
+  }
+}

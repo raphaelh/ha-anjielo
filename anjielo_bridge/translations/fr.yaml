@@ -1,0 +1,50 @@
+configuration:
+  device_ip:
+    name: Adresse IP de l'interphone
+    description: >-
+      Adresse de l'interphone vue depuis Home Assistant (si l'interphone est
+      derrière un autre routeur, l'adresse de ce routeur, voir la documentation).
+  device_id:
+    name: Identifiant de l'appareil
+    description: L'identifiant Tuya de l'interphone (device id).
+  local_key:
+    name: Clé locale
+    description: La clé locale Tuya de l'interphone (elle change quand l'interphone est réappairé).
+  device_password:
+    name: Mot de passe de l'appareil
+    description: Le mot de passe média de l'interphone (nécessaire pour la vidéo, le son et les photos).
+  device_model:
+    name: Modèle
+    description: >-
+      Facultatif : le modèle de l'interphone, affiché sur sa page d'appareil dans
+      Home Assistant (il ne peut pas être lu en local), par ex. DEKCE_IDS07_KXT_M70.
+  peer_from_session:
+    name: Interphone derrière un NAT
+    description: >-
+      Détecté automatiquement à la première session vidéo. À activer quand
+      l'interphone est derrière un autre routeur pour sauter cette détection
+      (environ 1 s de gagnée sur la première vidéo).
+  audio_gain_db:
+    name: Gain audio (dB)
+    description: Gain appliqué au micro de l'interphone (0 = inchangé).
+  talk_rotate_s:
+    name: Rotation d'appel (s)
+    description: >-
+      L'interphone coupe un appel après 2 minutes ; le pont le rouvre avant,
+      toutes les N secondes (0 = jamais).
+  snapshot_on_event:
+    name: Photo sur évènement
+    description: Prendre une photo sur sonnerie, mouvement et alerte.
+  expose_on_network:
+    name: Joignable depuis le réseau
+    description: >-
+      Désactivé : le flux RTSP et l'API ne sont joignables que depuis cette
+      machine (Home Assistant et les autres modules). Activé : depuis tout
+      appareil du réseau local aussi, pour un autre lecteur ou un pont utilisé
+      sans l'intégration. Le jeton d'API est toujours exigé.
+  log_level:
+    name: Niveau de journal
+    description: debug affiche les traces de protocole et chaque point de données remonté par l'interphone.
+network:
+  8564/tcp: Flux RTSP
+  8565/tcp: API HTTP

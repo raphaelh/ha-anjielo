@@ -1,0 +1,243 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Pont Anjielo",
+        "description": "Adresse du pont Anjielo et son jeton d'API.",
+        "data": {
+          "host": "Hôte",
+          "port": "Port de l'API",
+          "rtsp_port": "Port RTSP",
+          "api_token": "Jeton"
+        }
+      },
+      "reauth_confirm": {
+        "title": "Jeton du pont",
+        "description": "Le pont a refusé le jeton : saisissez le nouveau.",
+        "data": {
+          "api_token": "Jeton"
+        }
+      },
+      "reconfigure": {
+        "title": "Pont Anjielo",
+        "description": "Nouvelle adresse du pont (par exemple après l'avoir déplacé sur une autre machine).",
+        "data": {
+          "host": "Hôte",
+          "port": "Port de l'API",
+          "rtsp_port": "Port RTSP",
+          "api_token": "Jeton"
+        }
+      },
+      "hassio_confirm": {
+        "title": "Module complémentaire Anjielo Bridge",
+        "description": "Ajouter l'interphone piloté par le module complémentaire Anjielo Bridge ?"
+      }
+    },
+    "error": {
+      "cannot_connect": "Impossible de joindre le pont.",
+      "invalid_auth": "Jeton refusé par le pont.",
+      "unknown": "Erreur inattendue.",
+      "incompatible_version": "Le pont et cette intégration ne sont pas de la même version : mettez-les à jour tous les deux."
+    },
+    "abort": {
+      "already_configured": "Cet interphone est déjà configuré.",
+      "reauth_successful": "Jeton mis à jour.",
+      "reconfigure_successful": "Pont mis à jour.",
+      "wrong_device": "Ce pont pilote un autre interphone."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Activité",
+        "description": "L'historique de la carte Activité : une ligne par sonnerie, ouverture et détection, avec ses photos (dans Médias, dossier anjielo/pictures, un sous-dossier par appareil). Les lignes et photos plus anciennes sont supprimées chaque nuit.",
+        "data": {
+          "keep_days": "Conserver (jours)"
+        }
+      }
+    }
+  },
+  "entity": {
+    "binary_sensor": {
+      "connection": {
+        "name": "Connexion"
+      }
+    },
+    "event": {
+      "doorbell": {
+        "name": "Sonnette",
+        "state_attributes": {
+          "event_type": {
+            "state": {
+              "ring": "Sonnerie"
+            }
+          }
+        }
+      },
+      "motion": {
+        "name": "Mouvement",
+        "state_attributes": {
+          "event_type": {
+            "state": {
+              "detected": "Détecté"
+            }
+          }
+        }
+      },
+      "alert": {
+        "name": "Alerte",
+        "state_attributes": {
+          "event_type": {
+            "state": {
+              "motion": "Mouvement",
+              "human": "Personne",
+              "doorbell": "Sonnette",
+              "sound": "Son",
+              "tamper": "Sabotage",
+              "call": "Appel",
+              "unknown": "Inconnu"
+            }
+          }
+        }
+      },
+      "lock_opened": {
+        "name": "Serrure ouverte",
+        "state_attributes": {
+          "event_type": {
+            "state": {
+              "opened": "Ouverte"
+            }
+          }
+        }
+      },
+      "gate_opened": {
+        "name": "Portail ouvert",
+        "state_attributes": {
+          "event_type": {
+            "state": {
+              "opened": "Ouvert"
+            }
+          }
+        }
+      }
+    },
+    "image": {
+      "doorbell_photo": {
+        "name": "Photo de sonnette"
+      },
+      "motion_photo": {
+        "name": "Photo de mouvement"
+      },
+      "alert_photo": {
+        "name": "Photo d'alerte"
+      }
+    },
+    "button": {
+      "open_lock": {
+        "name": "Ouvrir la serrure"
+      },
+      "open_gate": {
+        "name": "Ouvrir le portail"
+      },
+      "test_upload": {
+        "name": "Carte Talk : test d'envoi (HD ou SD)"
+      }
+    },
+    "switch": {
+      "motion_detection": {
+        "name": "Détection de mouvement"
+      },
+      "motion_zone": {
+        "name": "Zone de mouvement"
+      }
+    },
+    "select": {
+      "motion_sensitivity": {
+        "name": "Sensibilité de détection",
+        "state": {
+          "low": "Basse",
+          "medium": "Moyenne",
+          "high": "Haute"
+        }
+      },
+      "alarm_interval": {
+        "name": "Intervalle entre alarmes",
+        "state": {
+          "0s": "0 s",
+          "10s": "10 s",
+          "30s": "30 s",
+          "60s": "60 s"
+        }
+      },
+      "video_quality": {
+        "name": "Carte Talk : qualité vidéo",
+        "state": {
+          "hd": "HD",
+          "sd": "SD (connexions lentes)"
+        }
+      }
+    },
+    "sensor": {
+      "sd_card": {
+        "name": "Carte SD",
+        "state": {
+          "normal": "Normale",
+          "error": "Erreur",
+          "full": "Pleine",
+          "formatting": "Formatage",
+          "no_card": "Pas de carte"
+        }
+      },
+      "doors": {
+        "name": "Portes"
+      },
+      "detection_zone": {
+        "name": "Zone de détection"
+      },
+      "upload_speed": {
+        "name": "Carte Talk : débit d'envoi"
+      }
+    },
+    "camera": {
+      "talk": {
+        "name": "Carte Talk : flux (HD)"
+      },
+      "talk_sd": {
+        "name": "Carte Talk : flux (SD)"
+      }
+    }
+  },
+  "services": {
+    "set_detection_zones": {
+      "name": "Définir les zones de détection",
+      "description": "Écrit les zones de détection de mouvement de l'interphone (1 à 4). Les mouvements ne sont filtrés par zone que si l'interrupteur « Zone de mouvement » est activé.",
+      "fields": {
+        "zones": {
+          "name": "Zones",
+          "description": "1 à 4 zones, chacune un objet avec \"points\": [x1, y1, …, x8, y8] : 8 sommets, entiers de 0 à 100 (% de l'image depuis le coin supérieur gauche)."
+        },
+        "entity_id": {
+          "name": "Interphone",
+          "description": "N'importe quelle entité de l'interphone (par défaut : le premier interphone)."
+        }
+      }
+    }
+  },
+  "exceptions": {
+    "cannot_connect": {
+      "message": "Impossible de joindre le pont Anjielo : {error}"
+    },
+    "incompatible_version": {
+      "message": "Le pont et cette intégration ne sont pas de la même version : mettez-les à jour tous les deux."
+    },
+    "upload_test_failed": {
+      "message": "Échec du test d'envoi : {error}"
+    },
+    "no_intercom": {
+      "message": "Aucun interphone Anjielo pour cette entité."
+    },
+    "zones_not_saved": {
+      "message": "Zones de détection non enregistrées : {error}"
+    }
+  }
+}

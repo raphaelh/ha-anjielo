@@ -1,0 +1,33 @@
+[files]
+extend-exclude = [
+  "bridge/tuya-lan/testdata/",
+  "*.png",
+  "go.sum",
+  # French translations
+  "custom_components/anjielo/translations/fr.json",
+  "anjielo_bridge/translations/fr.yaml",
+]
+
+[default]
+extend-ignore-re = [
+  # Hex strings and base64 test vectors
+  "[0-9a-fA-F]{16,}",
+]
+
+[default.extend-words]
+# Home Assistant's object
+hass = "hass"
+# Philips Avent (a camera brand in tuya-lan's notes)
+avent = "avent"
+# H.264 aggregation packet (STAP-A)
+stap = "stap"
+# Words of the device protocol, spelled as the devices send them
+storge = "storge"    # Tuya DP code "sd_storge"
+unvalid = "unvalid"  # "json obj data unvalid", a 3.3 device's error text
+# Short names in code
+ser = "ser"          # a photo series
+loca = "loca"        # a 4-character ICE ufrag in a test
+
+[type.js]
+# French translations of the dashboard cards
+extend-ignore-re = ['fr: \{[\s\S]*?\n  \},']

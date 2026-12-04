@@ -1,0 +1,145 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+  schedule:
+    # Weekly: catches a new Home Assistant release that breaks the integration.
+    - cron: "0 5 * * 1"
+
+permissions:
+  contents: read
+
+# Actions are pinned by commit (Dependabot keeps them current).
+jobs:
+  lint:
+    name: Format and lint (pre-commit)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: astral-sh/setup-uv@68559e99cc807c1eb7e9238fd43a15bba460eec2 # v10.3.3
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci --ignore-scripts
+      - run: uvx pre-commit@4.3.0 run --all-files --show-diff-on-failure
+
+  bridge:
+    name: Bridge (Go)
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        module: [bridge, bridge/tuya-lan]
+    defaults:
+      run:
+        working-directory: ${{ matrix.module }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e # v7.0.0
+        with:
+          go-version-file: ${{ matrix.module }}/go.mod
+          cache-dependency-path: ${{ matrix.module }}/go.sum
+      - uses: golangci/golangci-lint-action@ba0d7d2ec06a0ea1cb5fa41b2e4a3ab91d21278a # v9.3.0
+        with:
+          version: v2.15.0
+          working-directory: ${{ matrix.module }}
+      - name: go test (race detector, coverage)
+        run: |
+          go test -race -coverprofile=cover.out ./...
+          echo "### Coverage of ${{ matrix.module }}" >> "$GITHUB_STEP_SUMMARY"
+          go tool cover -func=cover.out | tail -1 >> "$GITHUB_STEP_SUMMARY"
+      - name: Fuzz (30 s per target)
+        run: |
+          for pkg in $(go list ./...); do
+            for target in $(go test -list '^Fuzz' "$pkg" | grep '^Fuzz' || true); do
+              echo "::group::$pkg $target"
+              go test -run '^$' -fuzz "^${target}\$" -fuzztime 30s "$pkg"
+              echo "::endgroup::"
+            done
+          done
+      - name: govulncheck
+        run: go run golang.org/x/vuln/cmd/govulncheck@v1.9.0 ./...
+
+  integration:
+    name: Integration (pytest, mypy, ${{ matrix.ha }} Home Assistant)
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        # minimum: the version pinned in requirements_test.txt (hacs.json's minimum);
+        # latest: the newest Home Assistant the test package supports.
+        ha: [minimum, latest]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.14"
+          cache: pip
+          cache-dependency-path: requirements_test.txt
+      - name: System libraries
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends libturbojpeg0
+      - run: pip install -r requirements_test.txt
+      - if: matrix.ha == 'latest'
+        run: pip install -U pytest-homeassistant-custom-component
+      - run: mypy
+      - name: pytest (coverage)
+        run: |
+          pytest -q --cov=custom_components/anjielo --cov-report=term \
+            --cov-report=markdown-append:"$GITHUB_STEP_SUMMARY"
+      # A warning, not a failure: the integration has no requirements of its own
+      # (manifest.json), so what this finds are Home Assistant's own pinned
+      # dependencies, fixed by Home Assistant, not here. The list goes to the summary.
+      - name: Known vulnerabilities (pip-audit, warning only)
+        continue-on-error: true
+        run: |
+          set -o pipefail
+          pipx run pip-audit==2.10.1 -r requirements_test.txt --format markdown \
+            | tee -a "$GITHUB_STEP_SUMMARY"
+
+  cards:
+    name: Dashboard cards (node --test)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci --ignore-scripts
+      - run: npm test
+
+  hassfest:
+    name: hassfest
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: home-assistant/actions/hassfest@86d4564712fa02543c808e3a693dd04f9d3f8361 # master 2026-10-26
+
+  hacs:
+    name: HACS validation
+    runs-on: ubuntu-latest
+    steps:
+      - uses: hacs/action@d556e736723344f83838d08488c983a15381059a # 22.5.0
+        with:
+          category: integration
+          # The integration ships its own icons (custom_components/anjielo/brand).
+          ignore: brands
+
+  addon:
+    name: Add-on lint
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: frenck/action-addon-linter@d51677290aef26cdfc835271dd3c7343ce502809 # v2.21.2
+        with:
+          path: ./anjielo_bridge
+
+  versions:
+    name: Same version everywhere
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - run: python3 .github/scripts/check_versions.py

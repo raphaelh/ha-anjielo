@@ -1,0 +1,47 @@
+name: Anjielo Bridge
+version: "0.1.0"
+slug: anjielo_bridge
+description: Local bridge for the Anjielo video intercom (Tuya), no cloud per session
+url: https://github.com/raphaelh/ha-anjielo
+arch:
+  - aarch64
+  - amd64
+image: ghcr.io/raphaelh/{arch}-addon-anjielo-bridge
+init: false
+startup: services
+# Host network: the intercom's media arrives on a random UDP port, and the
+# RTSP (8564) and HTTP API (8565) servers listen on the host.
+host_network: true
+ports:
+  8564/tcp: 8564
+  8565/tcp: 8565
+ports_description:
+  8564/tcp: RTSP stream (user "anjielo", password = API token)
+  8565/tcp: HTTP API for the Anjielo integration
+# Configures the Anjielo integration automatically.
+discovery:
+  - anjielo
+options:
+  device_ip: ""
+  device_id: ""
+  local_key: ""
+  device_password: ""
+  device_model: ""
+  peer_from_session: false
+  audio_gain_db: 24
+  talk_rotate_s: 110
+  snapshot_on_event: true
+  expose_on_network: false
+  log_level: info
+schema:
+  device_ip: str
+  device_id: str
+  local_key: password
+  device_password: password
+  device_model: "str?"
+  peer_from_session: bool
+  audio_gain_db: "float(0,40)"
+  talk_rotate_s: "int(0,600)"
+  snapshot_on_event: bool
+  expose_on_network: bool
+  log_level: list(debug|info|warning|error)

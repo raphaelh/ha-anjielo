@@ -1,0 +1,47 @@
+#include <tunables/global>
+
+# The Supervisor renames this profile after the add-on's slug. Based on Home
+# Assistant's template: the base image starts through s6-overlay (/init), then
+# run.sh (bashio, curl, ip, awk…), the bridge and ffmpeg for the photos.
+profile anjielo_bridge flags=(attach_disconnected,mediate_deleted) {
+  #include <abstractions/base>
+
+  # What the container itself is allowed (Docker already limits capabilities).
+  capability,
+  file,
+  signal,
+
+  # The bridge talks to the intercom (TCP 6668, UDP media), serves RTSP and the
+  # HTTP API, and reads the network interfaces (ip, netlink).
+  network inet,
+  network inet6,
+  network netlink raw,
+
+  # s6-overlay
+  /init ix,
+  /package/** ix,
+  /command/** ix,
+  /run/{s6,s6-rc*,service}/** ix,
+  /etc/s6-overlay/** rix,
+  /etc/services.d/** rwix,
+  /etc/cont-init.d/** rwix,
+  /etc/cont-finish.d/** rwix,
+  /run/{,**} rwk,
+  /dev/tty rw,
+
+  # run.sh, bashio and the programs it starts.
+  /run.sh ix,
+  /bin/** ix,
+  /usr/bin/** ix,
+  /usr/lib/bashio/** ix,
+
+  # Data and temporary files.
+  /data/** rwk,
+  /tmp/** rwk,
+
+  # Nothing that changes the system.
+  deny mount,
+  deny umount,
+  deny pivot_root,
+  deny ptrace,
+}

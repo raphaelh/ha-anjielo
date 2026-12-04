@@ -1,0 +1,12 @@
+set_detection_zones:
+  fields:
+    zones:
+      required: true
+      example: '[{"points": [10, 10, 50, 10, 90, 10, 90, 50, 90, 90, 50, 90, 10, 90, 10, 50]}]'
+      selector:
+        object:
+    entity_id:
+      required: false
+      selector:
+        entity:
+          integration: anjielo

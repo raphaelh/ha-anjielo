@@ -1,0 +1,5 @@
+ignored:
+  # apk packages follow the Alpine release fixed by the base image tag
+  # (ghcr.io/home-assistant/*-base:3.22); pinning patch versions would break
+  # the build at every Alpine security update.
+  - DL3018

@@ -1,0 +1,50 @@
+configuration:
+  device_ip:
+    name: Intercom IP address
+    description: >-
+      Address of the intercom as seen from Home Assistant (if the intercom sits
+      behind another router, the address of that router, see the documentation).
+  device_id:
+    name: Device id
+    description: The intercom's Tuya device id.
+  local_key:
+    name: Local key
+    description: The intercom's Tuya local key (changes when the intercom is paired again).
+  device_password:
+    name: Device password
+    description: The intercom's media password (needed for video, audio and photos).
+  device_model:
+    name: Model
+    description: >-
+      Optional: the intercom's model, shown on its device page in Home Assistant
+      (it cannot be read locally), e.g. DEKCE_IDS07_KXT_M70.
+  peer_from_session:
+    name: Intercom behind NAT
+    description: >-
+      Detected automatically on the first video session. Turn on when the
+      intercom is behind another router to skip that detection (about 1 s
+      faster on the first video).
+  audio_gain_db:
+    name: Audio gain (dB)
+    description: Gain applied to the intercom's microphone (0 = unchanged).
+  talk_rotate_s:
+    name: Call rotation (s)
+    description: >-
+      The intercom ends a call after 2 minutes; the bridge reopens it before
+      that, every this many seconds (0 = never).
+  snapshot_on_event:
+    name: Photo on event
+    description: Take a photo on doorbell, motion and alert events.
+  expose_on_network:
+    name: Reachable from the network
+    description: >-
+      Off: the RTSP stream and the API are reachable only from this machine
+      (Home Assistant and the other add-ons). On: from any device of the local
+      network too, for another player or a bridge used without the integration.
+      The API token is always required.
+  log_level:
+    name: Log level
+    description: debug shows protocol traces and every data point the intercom reports.
+network:
+  8564/tcp: RTSP stream
+  8565/tcp: HTTP API
