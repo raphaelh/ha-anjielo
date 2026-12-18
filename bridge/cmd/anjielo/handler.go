@@ -20,11 +20,11 @@ import (
 )
 
 var (
-	ringDPs   = map[string]bool{"154": true, "136": true}             // doorbell_pic, doorbell_active
-	motionDP  = "115"                                                 // movement_detect_pic
-	alarmDPs  = map[string]bool{"185": true, "212": true}             // alarm_message, initiative_message
-	debounce  = 5 * time.Second                                       // minimum interval between two identical events
-	unlockEvs = map[string]string{"235": photoLock, "236": photoGate} // event/<kind>_opened, image/<kind>
+	ringDPs   = map[string]bool{"154": true, "136": true}                               // doorbell_pic, doorbell_active
+	motionDP  = "115"                                                                   // movement_detect_pic
+	alarmDPs  = map[string]bool{"185": true, "212": true}                               // alarm_message, initiative_message
+	debounce  = 5 * time.Second                                                         // minimum interval between two identical events
+	unlockEvs = map[string]string{"235": photoLock, "236": photoGate, "148": photoLock} // event/<kind>_opened, image/<kind>; 148 = the 86121 lock relay echo
 )
 
 // Ordered maps: the order is the order of the options shown in Home Assistant.
@@ -347,6 +347,14 @@ type Handler struct {
 	// detection zones (zone.go).
 	writeDP func(ctx context.Context, dp string, value any) error
 
+	// mediaAcquire/mediaRelease: open the media (302 call) session briefly.
+	// Set in main; nil in the tests. The 86121 ignores the unlock data point
+	// write unless a media session is open (unlock_media).
+	mediaAcquire func(ctx context.Context, fresh time.Duration) (*subscriber, error)
+	mediaRelease func(s *subscriber)
+
+	unlockDP string // data point written by open_lock (UnlockDP, default "235")
+
 	mu        sync.Mutex
 	zoneWait  chan any // SetZones waiting for the echo of DP 239
 	lastEvent map[string]time.Time
@@ -357,8 +365,12 @@ type Handler struct {
 }
 
 func NewHandler(cfg *Config, pub Publisher) *Handler {
-	return &Handler{cfg: cfg, pub: pub, photos: newPhotoStore(), lastEvent: map[string]time.Time{},
-		dpSeen: map[string]any{}, now: time.Now}
+	dp := cfg.UnlockDP
+	if dp == "" {
+		dp = "235" // the data point spoken by the tested DEKCE_IDS07_KXT_M70
+	}
+	return &Handler{cfg: cfg, pub: pub, unlockDP: dp, photos: newPhotoStore(),
+		lastEvent: map[string]time.Time{}, dpSeen: map[string]any{}, now: time.Now}
 }
 
 // SetAvailability publishes the device availability, and on a change the
@@ -611,7 +623,21 @@ func (h *Handler) HandleCommand(key, payload string) {
 	}
 	switch key {
 	case "open_lock":
-		send("235", true)
+		// The 86121 wires the lock to the "Accessory lock" relay, data point
+		// 148, and ignores the unlock write unless a media session is open;
+		// the tested DEKCE_IDS07_KXT_M70 unlocks on data point 235 without
+		// that requirement (unlock_dp, unlock_media).
+		if h.cfg.UnlockMedia && h.mediaAcquire != nil {
+			ctx, cancel := context.WithTimeout(context.Background(), 15*time.Second)
+			defer cancel()
+			if sub, err := h.mediaAcquire(ctx, 0); err == nil {
+				defer h.mediaRelease(sub)
+				defer func() { time.Sleep(2 * time.Second) }() // hold the session through the unlock pulse
+			} else {
+				slog.Warn("open_lock: no media session, sending the unlock data point anyway", "err", err)
+			}
+		}
+		send(h.unlockDP, true)
 	case "open_gate":
 		send("236", true)
 	case "motion_detection", "motion_zone":

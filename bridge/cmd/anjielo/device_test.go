@@ -12,6 +12,21 @@ import (
 	tuyalan "github.com/luukvisser/tuya-lan"
 )
 
+// tuyaVersions: 3.4 by default, and a configured 3.3 is the only version
+// tried (tuya-lan must not probe 3.3 against devices that do not speak it).
+func TestTuyaVersions(t *testing.T) {
+	for in, want := range map[string][]tuyalan.Version{
+		"":    {tuyalan.V34},
+		"3.4": {tuyalan.V34},
+		"3.3": {tuyalan.V33},
+	} {
+		got := tuyaVersions(in)
+		if len(got) != len(want) || got[0] != want[0] {
+			t.Errorf("tuyaVersions(%q) = %v, want %v", in, got, want)
+		}
+	}
+}
+
 // A long outage logs one warning, debug lines for the retries, and
 // one info line on return; the next loss warns again.
 func TestOutageLog(t *testing.T) {

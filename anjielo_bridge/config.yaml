@@ -27,6 +27,9 @@ options:
   local_key: ""
   device_password: ""
   device_model: ""
+  protocol_version: "3.4"
+  unlock_dp: 235
+  unlock_media: false
   peer_from_session: false
   audio_gain_db: 24
   talk_rotate_s: 110
@@ -39,6 +42,9 @@ schema:
   local_key: password
   device_password: password
   device_model: "str?"
+  protocol_version: list(3.3|3.4)
+  unlock_dp: "int(0,65535)?"
+  unlock_media: bool
   peer_from_session: bool
   audio_gain_db: "float(0,40)"
   talk_rotate_s: "int(0,600)"
