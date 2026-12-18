@@ -39,6 +39,8 @@ Device:
   DEVICES_JSON             optional file [{"id","key","ip","name"}] filling the above
   DEVICE_NAME              name shown in Home Assistant (default Intercom)
   DEVICE_MODEL             optional model shown in Home Assistant (not readable locally)
+  TUYA_VERSION             Tuya protocol version: 3.4 (default) or 3.3, spoken by
+                           the Anjielo Smart 86121 and its clones
   MEDIA_PEER_FROM_SESSION  1 = always send media to the session address (intercom behind
                            NAT); otherwise detected on the first video session
 
@@ -73,6 +75,7 @@ Durations accept Go syntax (5s, 2m) or a number of seconds.
 type Config struct {
 	DeviceID, IP, LocalKey, Password, Name string
 	Model                                  string // optional, set by the user
+	TuyaVersion                            string // Tuya protocol version: "3.4" (default) or "3.3"
 	DPProbe                                bool
 
 	StreamAddr, FFmpeg  string
@@ -120,6 +123,7 @@ func loadConfig() (*Config, error) {
 		IP:              os.Getenv("TUYA_IP"),
 		Name:            os.Getenv("DEVICE_NAME"),
 		Model:           strings.TrimSpace(os.Getenv("DEVICE_MODEL")),
+		TuyaVersion:     strings.TrimSpace(os.Getenv("TUYA_VERSION")),
 		DPProbe:         isOn(os.Getenv("DP_PROBE")) || logLevel(os.Getenv("LOG_LEVEL")) == slog.LevelDebug,
 		FFmpeg:          env("FFMPEG", "ffmpeg"),
 		Linger:          5 * time.Second,
@@ -188,6 +192,13 @@ func loadConfig() (*Config, error) {
 	if len(missing) > 0 {
 		return nil, errors.New("incomplete configuration, missing: " + strings.Join(missing, ", "))
 	}
+	switch cfg.TuyaVersion {
+	case "", "3.4":
+		cfg.TuyaVersion = "3.4"
+	case "3.3":
+	default:
+		return nil, fmt.Errorf("unsupported TUYA_VERSION %q (want 3.3 or 3.4)", cfg.TuyaVersion)
+	}
 	cfg.APIToken = strings.TrimSpace(os.Getenv("API_TOKEN"))
 	if cfg.APIToken == "" && (cfg.APIAddr != "" || cfg.RTSPAddr != "") {
 		if cfg.APIToken, err = loadOrCreateToken(env("API_TOKEN_FILE", "api_token")); err != nil {
@@ -228,6 +239,9 @@ func main() {
 		"device_password", cfg.Password != "")
 
 	slog.Info("Only tested with the Anjielo " + testedModel + " monitor; other Tuya intercoms may work partially")
+	if cfg.TuyaVersion != "3.4" {
+		slog.Info("Tuya protocol version set by TUYA_VERSION", "version", cfg.TuyaVersion)
+	}
 
 	hub := NewHub()
 	h := NewHandler(cfg, hub)

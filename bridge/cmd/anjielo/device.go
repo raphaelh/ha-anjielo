@@ -241,10 +241,21 @@ func (o *outageLog) restored(now time.Time) {
 	*o = outageLog{}
 }
 
+// tuyaVersions returns the Tuya protocol versions to offer, in order. Per the
+// vendored tuya-lan library, a configured 3.3 is the only version tried: it
+// must not be probed against devices that do not speak it. The default is 3.4,
+// the version spoken by the tested DEKCE_IDS07_KXT_M70 monitor.
+func tuyaVersions(version string) []tuyalan.Version {
+	if version == "3.3" {
+		return []tuyalan.Version{tuyalan.V33}
+	}
+	return []tuyalan.Version{tuyalan.V34}
+}
+
 // session runs one full connection, until it ends.
 func (d *Device) session(ctx context.Context, connected func()) error {
 	c := tuyalan.NewClient(d.cfg.DeviceID, d.cfg.LocalKey, d.cfg.Password, d.cfg.DeviceID,
-		[]string{d.cfg.IP}, []tuyalan.Version{tuyalan.V34},
+		[]string{d.cfg.IP}, tuyaVersions(d.cfg.TuyaVersion),
 		func(f *tuyalan.VideoFrame) {
 			if d.OnFrame != nil {
 				d.OnFrame(f)

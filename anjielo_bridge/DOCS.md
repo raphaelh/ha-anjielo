@@ -23,6 +23,7 @@ Once the add-on runs, Home Assistant offers the **Anjielo Intercom** integration
 | `local_key`         | The intercom's Tuya local key. It changes when the intercom is paired again.                                                                                                              |
 | `device_password`   | The media password. Without it, control works but video, sound and photos do not.                                                                                                         |
 | `device_model`      | Optional: the model shown on the device page (cannot be read locally).                                                                                                                    |
+| `protocol_version`  | Tuya protocol version: `3.4` (default, spoken by the tested DEKCE_IDS07_KXT_M70) or `3.3`, spoken by the Anjielo Smart 86121 and its clones. A configured `3.3` is the only version tried. |
 | `peer_from_session` | Intercom behind another router: detected automatically; turning it on only skips the detection (see below).                                                                               |
 | `audio_gain_db`     | Gain applied to the intercom's microphone, in dB (default 24, 0 = unchanged).                                                                                                             |
 | `talk_rotate_s`     | Video-and-sound stream only: the intercom ends a call after 2 minutes; the bridge reopens it before that (default 110 s, 0 = never).                                                      |

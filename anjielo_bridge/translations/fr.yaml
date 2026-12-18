@@ -18,6 +18,12 @@ configuration:
     description: >-
       Facultatif : le modèle de l'interphone, affiché sur sa page d'appareil dans
       Home Assistant (il ne peut pas être lu en local), par ex. DEKCE_IDS07_KXT_M70.
+  protocol_version:
+    name: Version du protocole Tuya
+    description: >-
+      Protocole parlé par le pont avec l'interphone : 3.4 (par défaut, parlé par
+      le DEKCE_IDS07_KXT_M70 testé) ou 3.3, parlé par l'Anjielo Smart 86121 et
+      ses clones.
   peer_from_session:
     name: Interphone derrière un NAT
     description: >-

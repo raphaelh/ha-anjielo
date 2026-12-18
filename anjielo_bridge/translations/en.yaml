@@ -18,6 +18,12 @@ configuration:
     description: >-
       Optional: the intercom's model, shown on its device page in Home Assistant
       (it cannot be read locally), e.g. DEKCE_IDS07_KXT_M70.
+  protocol_version:
+    name: Tuya protocol version
+    description: >-
+      Protocol the bridge speaks with the intercom: 3.4 (default, spoken by the
+      tested DEKCE_IDS07_KXT_M70) or 3.3, spoken by the Anjielo Smart 86121 and
+      its clones.
   peer_from_session:
     name: Intercom behind NAT
     description: >-
