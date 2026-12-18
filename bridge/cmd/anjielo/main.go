@@ -41,6 +41,10 @@ Device:
   DEVICE_MODEL             optional model shown in Home Assistant (not readable locally)
   TUYA_VERSION             Tuya protocol version: 3.4 (default) or 3.3, spoken by
                            the Anjielo Smart 86121 and its clones
+  UNLOCK_DP                data point written by the open lock button (default 235;
+                           148 = the Anjielo Smart 86121 "Accessory lock" relay)
+  UNLOCK_MEDIA             1 = hold a media session open for the unlock pulse
+                           (about 3 s), required by the 86121
   MEDIA_PEER_FROM_SESSION  1 = always send media to the session address (intercom behind
                            NAT); otherwise detected on the first video session
 
@@ -76,6 +80,8 @@ type Config struct {
 	DeviceID, IP, LocalKey, Password, Name string
 	Model                                  string // optional, set by the user
 	TuyaVersion                            string // Tuya protocol version: "3.4" (default) or "3.3"
+	UnlockDP                               string // data point written by the open lock button ("235")
+	UnlockMedia                            bool   // hold a media session open for the unlock pulse
 	DPProbe                                bool
 
 	StreamAddr, FFmpeg  string
@@ -124,6 +130,8 @@ func loadConfig() (*Config, error) {
 		Name:            os.Getenv("DEVICE_NAME"),
 		Model:           strings.TrimSpace(os.Getenv("DEVICE_MODEL")),
 		TuyaVersion:     strings.TrimSpace(os.Getenv("TUYA_VERSION")),
+		UnlockDP:        strings.TrimSpace(os.Getenv("UNLOCK_DP")),
+		UnlockMedia:     isOn(os.Getenv("UNLOCK_MEDIA")),
 		DPProbe:         isOn(os.Getenv("DP_PROBE")) || logLevel(os.Getenv("LOG_LEVEL")) == slog.LevelDebug,
 		FFmpeg:          env("FFMPEG", "ffmpeg"),
 		Linger:          5 * time.Second,
@@ -199,6 +207,12 @@ func loadConfig() (*Config, error) {
 	default:
 		return nil, fmt.Errorf("unsupported TUYA_VERSION %q (want 3.3 or 3.4)", cfg.TuyaVersion)
 	}
+	if cfg.UnlockDP == "" {
+		cfg.UnlockDP = "235"
+	}
+	if n, err := strconv.Atoi(cfg.UnlockDP); err != nil || n < 0 {
+		return nil, fmt.Errorf("unsupported UNLOCK_DP %q (want a data point number)", cfg.UnlockDP)
+	}
 	cfg.APIToken = strings.TrimSpace(os.Getenv("API_TOKEN"))
 	if cfg.APIToken == "" && (cfg.APIAddr != "" || cfg.RTSPAddr != "") {
 		if cfg.APIToken, err = loadOrCreateToken(env("API_TOKEN_FILE", "api_token")); err != nil {
@@ -253,6 +267,8 @@ func main() {
 	// On-demand media on the same session.
 	media := NewMedia(dev)
 	media.Linger = cfg.Linger
+	h.mediaAcquire = media.AcquireFresh
+	h.mediaRelease = media.Release
 	media.RotateAfter = envDur("TALK_ROTATE", 110*time.Second)
 	if cfg.AudioGainDB != 0 {
 		media.gain = gainTable(cfg.AudioGainDB)

@@ -12,7 +12,13 @@ TALK_ROTATE="$(bashio::config 'talk_rotate_s')"
 LOG_LEVEL="$(bashio::config 'log_level')"
 DEVICE_MODEL="$(bashio::config 'device_model' '')"
 TUYA_VERSION="$(bashio::config 'protocol_version')"
-export TUYA_IP TUYA_DEVICE_ID TUYA_LOCAL_KEY DEVICE_PASSWORD AUDIO_GAIN_DB TALK_ROTATE LOG_LEVEL DEVICE_MODEL TUYA_VERSION
+UNLOCK_DP="$(bashio::config 'unlock_dp' '')"
+export TUYA_IP TUYA_DEVICE_ID TUYA_LOCAL_KEY DEVICE_PASSWORD AUDIO_GAIN_DB TALK_ROTATE LOG_LEVEL DEVICE_MODEL TUYA_VERSION UNLOCK_DP
+if bashio::config.true 'unlock_media'; then
+    export UNLOCK_MEDIA=1
+else
+    export UNLOCK_MEDIA=0
+fi
 export DEVICE_NAME="Intercom"
 export STREAM_ADDR="" # no raw stream: Home Assistant reads RTSP
 # Listen only on the Supervisor's internal network (the host's "hassio"

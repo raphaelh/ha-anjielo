@@ -1,8 +1,10 @@
 package main
 
 import (
+	"context"
 	"encoding/base64"
 	"encoding/json"
+	"errors"
 	"testing"
 	"time"
 )
@@ -258,6 +260,47 @@ func TestCommands(t *testing.T) {
 	}
 }
 
+// open_lock writes the configured unlock data point; unlock_media holds a
+// media session for the pulse (the 86121 ignores the write without it).
+func TestUnlockDP(t *testing.T) {
+	h, _, _ := newTestHandler()
+	var got []string
+	h.setDP = func(dp string, _ any) { got = append(got, dp) }
+	h.HandleCommand("open_lock", "PRESS")
+	if len(got) != 1 || got[0] != "235" {
+		t.Fatalf("default unlock_dp: %v", got)
+	}
+
+	cfg := &Config{DeviceID: "dev", Name: "Intercom", UnlockDP: "148", UnlockMedia: true}
+	h = NewHandler(cfg, &fakePub{})
+	var acq, rel int
+	h.mediaAcquire = func(context.Context, time.Duration) (*subscriber, error) {
+		acq++
+		return &subscriber{}, nil
+	}
+	h.mediaRelease = func(*subscriber) { rel++ }
+	got = nil
+	h.setDP = func(dp string, _ any) { got = append(got, dp) }
+	h.HandleCommand("open_lock", "PRESS")
+	if acq != 1 || rel != 1 {
+		t.Errorf("media session: acquire %d, release %d", acq, rel)
+	}
+	if len(got) != 1 || got[0] != "148" {
+		t.Errorf("unlock_dp=148: %v", got)
+	}
+
+	// No media session to acquire: the data point is sent anyway.
+	h.mediaAcquire = func(context.Context, time.Duration) (*subscriber, error) {
+		acq++
+		return nil, errors.New("busy")
+	}
+	acq = 0
+	h.HandleCommand("open_lock", "PRESS")
+	if acq != 1 || len(got) != 2 || got[1] != "148" {
+		t.Errorf("failed acquire: acquire %d, writes %v", acq, got)
+	}
+}
+
 func TestDiscovery(t *testing.T) {
 	ents := Discovery()
 	if len(ents) != 17 {
@@ -340,8 +383,9 @@ func TestAlarmPhotoRouting(t *testing.T) {
 }
 
 // Opening the gate / the lock takes a photo of that kind (image/gate, image/lock).
+// The 86121 reports its "Accessory lock" relay on data point 148, mapped to lock too.
 func TestUnlockPhoto(t *testing.T) {
-	for dp, want := range map[string]string{"236": "gate", "235": "lock"} {
+	for dp, want := range map[string]string{"236": "gate", "235": "lock", "148": "lock"} {
 		h, _, _ := newTestHandler()
 		done := make(chan string, 1)
 		h.snapshot = func(k, _ string) { done <- k }
