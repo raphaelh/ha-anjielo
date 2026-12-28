@@ -83,7 +83,11 @@ jobs:
         run: sudo apt-get update && sudo apt-get install -y --no-install-recommends libturbojpeg0
       - run: pip install -r requirements_test.txt
       - if: matrix.ha == 'latest'
-        run: pip install -U pytest-homeassistant-custom-component
+        # habluetooth: the version pinned by the Home Assistant just installed.
+        run: |
+          pip install -U pytest-homeassistant-custom-component
+          ha=$(python -c 'import homeassistant; print(homeassistant.__path__[0])')
+          pip install "$(grep '^habluetooth==' "$ha/package_constraints.txt")"
       - run: mypy
       - name: pytest (coverage)
         run: |
