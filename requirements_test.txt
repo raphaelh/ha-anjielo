@@ -1,5 +1,8 @@
 # Integration tests (pytest-homeassistant-custom-component pins Home Assistant).
 pytest-homeassistant-custom-component==0.13.375
+# The version Home Assistant pins (package_constraints.txt), which pip does not apply:
+# the test package patches a function that newer versions removed.
+habluetooth==7.1.2
 # Requirements of the camera and stream components the integration imports.
 PyTurboJPEG==1.8.3
 av==19.0.2
